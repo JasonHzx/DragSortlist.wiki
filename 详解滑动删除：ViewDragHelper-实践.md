@@ -2,17 +2,42 @@
 
 ## DragSortItemLayout
 
-我们自定义了一个 DragSortItemLayout 继承 FrameLayout。可以看出，这个控件由左中右三部分组成，对应的，我在 DragSortItemLayout 里创建了以下成员变量：
+```xml
+<DragSortItemLayout...>
+
+    <!--右侧删除按键-->
+    <view.../>
+
+    <!--内容区域-->
+    <view.../>
+
+    <!--左侧预删除按键-->
+    <view.../>
+
+    <!--排序按键-->
+    <view.../>
+
+    <!--遮罩层-->
+    <view.../>
+
+</DragSortItemLayout>
+```
+我们自定义了一个 DragSortItemLayout 继承 FrameLayout。可以看出，这个控件由左中右上下五部分组成，
+对应的，我在 DragSortItemLayout 里创建了以下成员变量：
 
 ```java
 private View mContentView;  //内容部分
-private View mLeftView;     //左边圆形删除按键
+private View mLeftView;     //左边预删除按键
 private View mRightView;    //右边删除按键
 private int mWidth;         //内容部分宽度
 private int mHeight;        //内容部分高度
 private int mLeftWidth;     //左边部分宽度
 private int mRightWidth;    //右边部分宽度获取控件及宽高
+private View mSortView;     //排序按键
+private int mSortWidth;     //排序按键宽度
 ```
+处于编辑状态时，才会显示编辑按键（即删除按钮和排序按钮）。
+
 
 当 View 中所有的child view 均被映射成 xml 后，会触发 onFinishInflate 方法，当 view 的大小发生变化时，会触发 onSizeChanged 方法，所以我们可以这样赋值:
 
@@ -20,19 +45,20 @@ private int mRightWidth;    //右边部分宽度获取控件及宽高
 @Override
 protected void onFinishInflate() {
     super.onFinishInflate();
-    mLeftView = getChildAt(0);
+    mRightView = getChildAt(0);
     mContentView = getChildAt(1);
-    mRightView = getChildAt(2);
+    mLeftView = getChildAt(2);
+    mSortView = getChildAt(3);
 }
 
 @Override
 protected void onSizeChanged(int w, int h, int oldw, int oldh) {
     super.onSizeChanged(w, h, oldw, oldh);
-    mWidth = w;
+      mWidth = w;
     mHeight = h;
     mRightWidth = mRightView.getMeasuredWidth();
     mLeftWidth = mLeftView.getMeasuredWidth();
-}
+    mSortWidth = mSortView.getMeasuredWidth();
 ```
 
 ### **摆放Item位置**
@@ -43,15 +69,63 @@ protected void onSizeChanged(int w, int h, int oldw, int oldh) {
 protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
     super.onLayout(changed, left, top, right, bottom);
     //判断是否为编辑模式,摆放每个子View的位置
-    if (EditAdapter.isEdit) {
-        mContentView.layout(mLeftWidth, 0, mLeftWidth + mWidth, mHeight);
-        mRightView.layout(mWidth + mLeftWidth, 0, mRightWidth + mWidth + LeftWidth, mHeight);
+    mRightView.layout(mWidth - mRightWidth, 0, mWidth, mHeight);
+    mSortView.layout(mWidth - mSortWidth, 0, mWidth, mHeight);
+    if (isEdit) {
+        mContentView.layout(mLeftWidth, 0, mWidth, mHeight);
         mLeftView.layout(0, 0, mLeftWidth, mHeight);
+        mSortView.setVisibility(VISIBLE);
     } else {
         mContentView.layout(0, 0, mWidth, mHeight);
-        mRightView.layout(mWidth, 0, mRightWidth + mWidth, mHeight);
         mLeftView.layout(-mLeftWidth, 0, 0, mHeight);
+        mSortView.setVisibility(INVISIBLE);
     }
+}
+```
+
+### 缩短 mContentView 宽度
+
+在 ViewDragHelper.Callback 中，onViewPositionChanged 方法负责监听控件的位置变化。我们在这里判断，当左侧完全展开时，缩短 mContentView 的宽度：
+
+```java
+@Override
+public void onViewPositionChanged(View changedView, int left, int top, int dx, int dy) {
+    if (changedView == mContentView) {
+        mLeftView.offsetLeftAndRight(dx);
+        mSortView.offsetLeftAndRight(dx);
+    }
+    invalidate();
+    //左侧展开时，修改 mContentView 宽度
+    if (left == mLeftWidth) {
+        mContentView.layout(mLeftWidth, 0, mWidth, mHeight);
+        mSortView.layout(mWidth - mSortWidth, 0, mWidth, mHeight);
+        mSortView.setVisibility(VISIBLE);
+    }
+}
+```
+
+### 复原 mContentView 宽度
+当结束编辑状态时，就将控件的宽度复原。我们需要先将宽度复原，再让它滑动到关闭的状态。这里会有两种情况，左边展开关闭和右边展开关闭。关闭时会调用 close() 方法，我们在这里做处理：
+
+```java
+public void close() {
+    if (mOnStateChangeListener != null) {
+        mOnStateChangeListener.onClose(this);
+    }
+    //将 mContentView 宽度复原
+    if (mContentView.getLeft() > 0) {
+        //左边展开复原
+        mContentView.layout(mLeftWidth, 0, mWidth + mLeftWidth, mHeight);
+        mLeftView.layout(0, 0, mLeftWidth, mHeight);
+    } else {
+        //右边展开复原
+        mContentView.layout(-mRightWidth, 0, mWidth - mRightWidth, mHeight);
+        mLeftView.layout(-mLeftWidth - mRightWidth, 0, -mRightWidth, mHeight);
+    }
+    mSortView.setVisibility(INVISIBLE);
+    //滑动到关闭位置
+    mDragHelper.smoothSlideViewTo(mContentView, 0, 0);
+    invalidate();
 }
 ```
 
