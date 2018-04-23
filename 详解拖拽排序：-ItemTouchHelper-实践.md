@@ -28,7 +28,7 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
         return false;
     }
 }
-```java
+```
 ### 这几个方法都很好理解：
 
 * getMovementFlags - 确定 i## tem 是否可上下左右拖动，我们这里只允许上下拖动
@@ -37,7 +37,8 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 * isLongPressDragEnabled - 长按 item 是否会触发可拖动，默认返回 true，这里不需要
 
 ### attachToRecyclerView 需要将 ItemTouchHelper 和 RecyclerView 绑定：
-```
+
+```java
 mItemTouchHelper = new ItemTouchHelper(new ItemTouchHelperCallback());
 mItemTouchHelper.attachToRecyclerView(mRecyclerView);
 ```
