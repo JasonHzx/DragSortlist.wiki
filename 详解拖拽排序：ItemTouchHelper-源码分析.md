@@ -13,7 +13,7 @@ It works with a RecyclerView and a Callback class, which configures what type of
 # ItemTouchHelper.CallBack分析
 分析ItemTouchHelper之前，我们先看下CallBack的定义了那些方法
 
-```
+```java
 public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 
     private DragSortItemLayout.OnItemSortListener mOnItemSortListener;
