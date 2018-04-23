@@ -1,6 +1,6 @@
 在 iOS 的设置里面，有一种编辑的效果，进入编辑状态后，列表左边推出圆形的删除按钮，点击后再出现右边确认删除按钮，相当于给用户二次确认。看下在 Android 上如何实现。
 
-## DragSortItemLayout
+## 如看如何布局 DragSortItemLayout
 
 ```xml
 <DragSortItemLayout...>
