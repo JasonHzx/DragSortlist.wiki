@@ -1,6 +1,6 @@
 ## ItemTouchHelper.Callback
 和 ViewDragHelper 类似，ItemTouchHelper 也有一个 Callback，我们自定义一个 ItemTouchHelperCallback：
-```
+```java
 public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
 
     @Override
@@ -28,7 +28,7 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
         return false;
     }
 }
-```
+```java
 ### 这几个方法都很好理解：
 
 * getMovementFlags - 确定 i## tem 是否可上下左右拖动，我们这里只允许上下拖动
@@ -55,7 +55,7 @@ ItemTouchHelper 触发拖动的两种方法：
 
 所以我们创建一个可以监听开始拖拽及位置交换的监听器：
 
-```
+```java
 /**
  * 拖拽排序监听器
  */
@@ -68,7 +68,7 @@ public interface OnItemSortListener {
 ```
 这个监听器由 Activity 实现:
 
-```
+```java
 @Override
 public void onStartDrags(RecyclerView.ViewHolder viewHolder) {
     mItemTouchHelper.startDrag(viewHolder);
@@ -85,7 +85,7 @@ public void onItemMove(int fromPosition, int toPosition) {
 
 ### 调用 OnItemSortListener
 触发拖动的当然是排序按键。将 ItemTouchHelper 传给 Adapter，然后给排序按键设置触摸事件：
-```
+```java
 viewHolder.vSort.setOnTouchListener(new View.OnTouchListener() {
     @Override
     public boolean onTouch(View view, MotionEvent motionEvent) {
@@ -100,7 +100,7 @@ viewHolder.vSort.setOnTouchListener(new View.OnTouchListener() {
 
 ```
 至于位置交换，不要忘了 ItemTouchHelper.Callback 里有个 onMove 方法。创建 ItemTouchHelperCallback 时，将 OnItemSortListener 传入，然后在 onMove 里加一句代码：
-```
+```java
 @Override
 public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
     mOnItemSortListener.onItemMove(viewHolder.getAdapterPosition(), target.getAdapterPosition());
