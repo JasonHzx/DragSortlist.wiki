@@ -129,7 +129,7 @@ public void close() {
 }
 ```
 
-## ViewDragHelper
+## 再看如何滑动 ViewDragHelper
 
 ### **滑动效果**
 滑动效果，我交给了 ViewDragHelper 处理。要使用 ViewDragHelper ，需要实现一个 ViewDragHelper.Callback，这是一个抽象类，我们这里只关注它的三个方法：
